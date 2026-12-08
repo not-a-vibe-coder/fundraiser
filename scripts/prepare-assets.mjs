@@ -54,14 +54,17 @@ const base = sharp(clean, { raw: { width: W, height: H, channels: C } });
 
 await base.clone().png().toFile('assets-src/template-clean.png');
 // HD base for exports (4:5, 2160x2700). Lanczos upscale + light sharpen.
-await base.clone().resize(2160, 2700, { kernel: 'lanczos3' }).sharpen({ sigma: 0.8 }).png({ compressionLevel: 9 }).toFile(`${OUT}/template-hd.png`);
+// High-quality JPEG with full chroma keeps text edges crisp at a fraction of PNG's size (matters on mobile data).
+await base.clone().resize(2160, 2700, { kernel: 'lanczos3' }).sharpen({ sigma: 0.8 })
+  .jpeg({ quality: 90, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(`${OUT}/template-hd.jpg`);
 // Lighter base for on-screen preview.
-await base.clone().resize(1080, 1350, { kernel: 'lanczos3' }).jpeg({ quality: 90 }).toFile(`${OUT}/template-preview.jpg`);
+await base.clone().resize(1080, 1350, { kernel: 'lanczos3' }).jpeg({ quality: 82, mozjpeg: true }).toFile(`${OUT}/template-preview.jpg`);
 
 // Site artwork cut from the flyer.
-const crop = (left, top, width, height, scale, file) =>
-  sharp(SRC).extract({ left, top, width, height }).resize(Math.round(width * scale), null, { kernel: 'lanczos3' }).png().toFile(`${OUT}/${file}`);
-await crop(58, 50, 158, 56, 3, 'logos.png');            // three logos
-await crop(392, 98, 242, 142, 2, 'voices-of-hope.png'); // title lockup
-await crop(58, 50, 54, 54, 4, 'favicon.png');
+// Sized for 2x screens at their display size; JPEG is fine because they sit on the flyer's dark background (blended with lighten).
+const crop = (left, top, width, height, outW) =>
+  sharp(SRC).extract({ left, top, width, height }).resize(outW, null, { kernel: 'lanczos3' });
+await crop(58, 50, 158, 56, 240).jpeg({ quality: 85, mozjpeg: true }).toFile(`${OUT}/logos.jpg`);           // shown at 40px tall
+await crop(392, 98, 242, 142, 520).jpeg({ quality: 85, mozjpeg: true }).toFile(`${OUT}/voices-of-hope.jpg`); // shown up to 260px wide
+await crop(58, 50, 54, 54, 64).png({ palette: true }).toFile(`${OUT}/favicon.png`);
 console.log('assets written to', OUT);

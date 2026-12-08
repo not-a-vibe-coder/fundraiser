@@ -20,7 +20,7 @@ import { MAX_ZOOM, MIN_ZOOM, attachPanZoom } from './gestures';
 import { FORMAT_INFO, downloadBlob, exportCanvas, slugify, type Format } from './export';
 
 const PREVIEW_SRC = './assets/template-preview.jpg';
-const HD_SRC = './assets/template-hd.png';
+const HD_SRC = './assets/template-hd.jpg';
 const MAX_PHOTO_DIM = 2600; // keeps memory sane on phones; still far above the HD slot size
 const POSITIONS = ['Chorister', 'Usher', 'Choir Director', 'Music Director', 'Pianist', 'Instrumentalist', 'Soloist', 'Coordinator'];
 const SHARE_TEXT =
@@ -36,17 +36,33 @@ let exportWidth = 2160;
 
 // ---------- image loading ----------
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
+function loadOnce(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not load the flyer design. Please check your connection and try again.'));
+    img.src = src;
+  });
+}
+/** Loads an image with a few retries; failures are not cached, so the next call tries again. */
 function loadImage(src: string): Promise<HTMLImageElement> {
   let p = imageCache.get(src);
   if (!p) {
-    p = new Promise((resolve, reject) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error(`Could not load ${src}`));
-      img.src = src;
-    });
+    p = (async () => {
+      let lastErr: unknown;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          return await loadOnce(attempt ? `${src}?retry=${Date.now()}` : src);
+        } catch (e) {
+          lastErr = e;
+          await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+        }
+      }
+      throw lastErr;
+    })();
     imageCache.set(src, p);
+    p.catch(() => imageCache.delete(src));
   }
   return p;
 }
@@ -109,8 +125,8 @@ function go(step: Step) {
   });
   if (step === 'crop') requestAnimationFrame(drawCrop);
   if (step === 'finish') {
-    requestAnimationFrame(drawPreview);
-    void loadImage(HD_SRC); // warm up the HD base for export
+    schedulePreview();
+    loadImage(HD_SRC).catch(() => undefined); // warm up the HD base for export
   }
   document.querySelector('.stepper')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -308,7 +324,9 @@ const preview = $<HTMLCanvasElement>('preview');
 let previewRaf = 0;
 const schedulePreview = () => {
   cancelAnimationFrame(previewRaf);
-  previewRaf = requestAnimationFrame(drawPreview);
+  previewRaf = requestAnimationFrame(() => {
+    drawPreview().catch((e: Error) => showError(e.message));
+  });
 };
 
 async function drawPreview() {
@@ -544,4 +562,4 @@ window.addEventListener('resize', redraw);
 void ensureFonts().then(() => {
   if (current === 'finish') schedulePreview();
 });
-void loadImage(PREVIEW_SRC);
+loadImage(PREVIEW_SRC).catch(() => undefined);
