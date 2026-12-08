@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#150822" />
+    <title>Voices of Hope · Make Your Fundraiser Flyer</title>
+    <meta name="description" content="NAAS Imo Zone Weekly Choir Fundraiser. Upload your photo, add your name and role, and download your personal flyer." />
+    <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <img class="blend" src="./assets/logos.png" alt="Adventist, NAAS and PCM logos" width="158" height="56" />
+        <span>NAAS IMO ZONE</span>
+      </div>
+      <span class="pill">Presents</span>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <img class="blend hero-title" src="./assets/voices-of-hope.png" alt="Voices of Hope" width="242" height="142" />
+        <h1>Weekly Choir Fundraiser</h1>
+        <p class="lede">Make your own fundraiser flyer in under a minute.<br /><span class="accent">A City Reached For Christ.</span></p>
+      </section>
+
+      <ol class="stepper" aria-label="Progress">
+        <li data-step="upload" class="active"><span>1</span>Photo</li>
+        <li data-step="crop"><span>2</span>Crop</li>
+        <li data-step="finish"><span>3</span>Details &amp; Download</li>
+      </ol>
+
+      <!-- Step 1 -->
+      <section class="card step" id="step-upload">
+        <label class="dropzone" id="dropzone" tabindex="0">
+          <input type="file" id="file" accept="image/*" hidden />
+          <div class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2.5"/><path d="M12 4v11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/></svg>
+          </div>
+          <strong>Upload your photo</strong>
+          <span class="muted">Tap to choose a picture, or drag it here</span>
+          <span class="kbd-hint">On a computer you can also paste an image with <kbd class="mod">Ctrl</kbd> + <kbd>V</kbd></span>
+        </label>
+        <p class="tip">Tip: a clear, well-lit photo of your face and shoulders looks best.</p>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="card step" id="step-crop" hidden>
+        <div class="step-head">
+          <h2>Crop your photo</h2>
+          <p class="muted">Drag to move. Pinch, scroll or use the slider to zoom.</p>
+        </div>
+        <div class="cropper"><canvas id="crop-canvas"></canvas></div>
+        <div class="controls">
+          <label class="zoom">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3M8 11h6"/></svg>
+            <input type="range" id="crop-zoom" min="1" max="6" step="0.01" value="1" aria-label="Zoom" />
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3M8 11h6M11 8v6"/></svg>
+          </label>
+          <div class="btn-row">
+            <button class="btn ghost" id="rotate" type="button">↻ Rotate</button>
+            <button class="btn ghost" id="reset" type="button">Reset</button>
+            <button class="btn ghost" id="change-photo" type="button">Change photo</button>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button class="btn ghost" id="crop-back" type="button">Back</button>
+          <button class="btn primary" id="crop-done" type="button">Use this photo →</button>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step finish" id="step-finish" hidden>
+        <div class="card form-card">
+          <h2>Your details</h2>
+          <label class="field">
+            <span>Full name</span>
+            <input id="name" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Erondu Christianah" />
+          </label>
+          <label class="field">
+            <span>Your position</span>
+            <input id="position" type="text" maxlength="28" list="positions" placeholder="e.g. Chorister" />
+            <datalist id="positions"></datalist>
+          </label>
+          <div class="chips" id="chips"></div>
+
+          <div class="divider"></div>
+
+          <h2>Download</h2>
+          <div class="seg" id="formats" role="radiogroup" aria-label="File format"></div>
+          <p class="muted small" id="format-note"></p>
+          <div class="seg" id="sizes" role="radiogroup" aria-label="Image size">
+            <button type="button" role="radio" data-size="2160" aria-checked="true">HD · 2160×2700</button>
+            <button type="button" role="radio" data-size="1080" aria-checked="false">Standard · 1080×1350</button>
+          </div>
+          <div class="btn-row stretch">
+            <button class="btn primary" id="download" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
+              Download
+            </button>
+            <button class="btn share" id="share" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+              Share
+            </button>
+          </div>
+          <p class="error" id="error" role="alert" hidden></p>
+        </div>
+
+        <div class="preview-col">
+          <div class="preview-frame" id="preview-frame">
+            <canvas id="preview" aria-label="Flyer preview"></canvas>
+            <div class="slot-hit" id="slot-hit" aria-label="Drag to reposition your photo"></div>
+            <div class="preview-hint" id="preview-hint">Drag your photo to reposition</div>
+          </div>
+          <label class="zoom small-zoom">
+            <span class="muted small">Photo zoom</span>
+            <input type="range" id="preview-zoom" min="1" max="6" step="0.01" value="1" aria-label="Photo zoom" />
+          </label>
+          <div class="btn-row center">
+            <button class="btn ghost" id="recrop" type="button">Re-crop photo</button>
+            <button class="btn ghost" id="change-photo-2" type="button">Change photo</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-band">
+        <span>For Receipts and Enquiries Contact:</span>
+        <strong><a href="tel:+2349036540729">+2349036540729</a> or <a href="tel:+2348122160737">+2348122160737</a></strong>
+      </div>
+      <p class="muted small">Your photo never leaves your device. The flyer is made right here in your browser.</p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="drop-overlay" id="drop-overlay" aria-hidden="true"><div>Drop your photo</div></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
